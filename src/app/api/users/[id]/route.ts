@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import User from "@/models/User";
 
-// لاحظ أننا أضفنا Promise حول الـ params
 export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> } 
