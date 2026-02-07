@@ -1,9 +1,24 @@
+import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import User from "@/models/User";
-import { NextResponse } from "next/server";
 
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
-  await connectToDatabase();
-  await User.findByIdAndDelete(params.id);
-  return NextResponse.json({ message: "User deleted" });
+// لاحظ أننا أضفنا Promise حول الـ params
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> } 
+) {
+  try {
+    await connectToDatabase();
+    const { id } = await params;
+
+    const deletedUser = await User.findByIdAndDelete(id);
+
+    if (!deletedUser) {
+      return NextResponse.json({ message: "User not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ message: "User deleted successfully" });
+  } catch (error: any) {
+    return NextResponse.json({ message: error.message }, { status: 500 });
+  }
 }
